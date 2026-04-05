@@ -1,0 +1,26 @@
+local function kill(obj)
+    if obj:IsA("Sound") then
+        obj:Stop()
+        obj.Volume = 0
+        obj:Destroy()
+    end
+end
+
+-- 1. Смерть всем текущим звукам в игре
+for _, v in ipairs(game:GetDescendants()) do
+    pcall(kill, v) 
+end
+
+-- 2. Смерть всем новым звукам (монеты, яйца, клики, петы)
+game.DescendantAdded:Connect(function(v)
+    pcall(kill, v)
+end)
+
+-- 3. Дополнительная блокировка для SoundService (музыка)
+local ss = game:GetService("SoundService")
+ss.RespectFilteringEnabled = true
+for _, modifier in ipairs(ss:GetChildren()) do
+    if modifier:IsA("SoundEffect") or modifier:IsA("SoundGroup") then
+        modifier:Destroy()
+    end
+end
